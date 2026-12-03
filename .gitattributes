@@ -1,0 +1,2 @@
+# The web page is the UI served by app.py; leave it out of GitHub's language stats so the repo shows as Python
+templates/*.html linguist-detectable=false
