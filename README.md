@@ -4,14 +4,20 @@
 
 [![Tests](https://github.com/yu-ken0207/VideoFinder/actions/workflows/test.yml/badge.svg)](https://github.com/yu-ken0207/VideoFinder/actions/workflows/test.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Upload a video and describe what you are looking for (for example "a person wearing a red shirt"). VideoFinder samples one frame per second, asks a local vision model through Ollama (llama3.2-vision) whether the target appears, and streams the per-frame results to the web page. Built with FastAPI and OpenCV; the video never leaves your machine.
+Upload a video and describe what you are looking for (for example "a person wearing a red shirt"). VideoFinder samples one frame per second, asks a local vision model through Ollama (gemma4:12b) whether the target appears, and streams the per-frame results to the web page. Built with FastAPI and OpenCV; the video never leaves your machine.
+
+![VideoFinder demo: upload a video, type "a black SUV", and watch the per-second results until the match at second 5](docs/demo.gif)
+
+The demo searches for `a black SUV`: seconds 0–4 come back as no match, second 5 is a match and the analysis stops. Waiting for the model is sped up; each frame took about 20 seconds on an RTX 5070 (12 GB). The web page is in Traditional Chinese.
+
+Demo video: [Man Cycling on Town Streets](https://www.pexels.com/video/man-cycling-on-town-streets-12076839/) by [Marc Espejo](https://www.pexels.com/@badkz777/) on Pexels. The video is not included in this repository; download it from Pexels to try the same search.
 
 ## Features
 
 - Upload a video and describe the target to find
 - Web service built with FastAPI
 - One frame per second extracted with OpenCV
-- Each frame analyzed by Ollama `llama3.2-vision`
+- Each frame analyzed by Ollama `gemma4:12b`
 - Per-frame results streamed back as they come in
 
 ## Tech stack
@@ -30,15 +36,17 @@ VideoFinder/
 ├── app.py
 ├── main.py
 ├── requirements.txt
+├── docs/
+│   └── demo.gif
 ├── templates/
 │   └── index.html
-└── uploads/
+└── tests/
 ```
 
 - `main.py`: the web app entry point
-- `app.py`: an earlier local script that analyzes a single video directly
+- `app.py`: an earlier command-line script that analyzes a single video directly
 - `templates/index.html`: the web page
-- `uploads/`: temporary folder for uploaded videos
+- `uploads/` and `frames/`: created on the first run to hold uploaded videos and extracted frames; not tracked by git
 
 ## Requirements
 
@@ -48,7 +56,7 @@ Before starting, make sure that:
 2. A conda environment named `VideoFinder` exists
 3. The Python dependencies are installed
 4. Ollama is running on this machine
-5. The `llama3.2-vision` model is downloaded
+5. The `gemma4:12b` model is downloaded
 
 ## Create the environment
 
@@ -70,8 +78,10 @@ conda activate VideoFinder
 Start Ollama and pull the vision model:
 
 ```bash
-ollama pull llama3.2-vision
+ollama pull gemma4:12b
 ```
+
+To use a different vision model, change `VISION_MODEL` in `main.py` (and the model name in `app.py`). Older guides used `llama3.2-vision`; recent Ollama releases can no longer load it (`unknown model architecture: 'mllama'`).
 
 ## Run
 
@@ -87,12 +97,18 @@ Then open in your browser:
 http://127.0.0.1:8000
 ```
 
+If Ollama runs on another machine, point the app at it before starting:
+
+```bash
+export OLLAMA_HOST=http://<ollama-machine>:11434
+```
+
 ## How to use
 
 1. Open the home page
 2. Upload a video file
 3. Describe the target you want to find
-4. Click `Start Analysis`
+4. Click `開始分析這支影片` (Start analyzing this video)
 5. The page shows each extracted frame (one per second) with its result
 
 For example:
@@ -100,6 +116,7 @@ For example:
 - `a person wearing a red shirt`
 - `a man riding a bicycle`
 - `a white car`
+- `a black SUV`
 
 ## API
 
@@ -135,7 +152,7 @@ A frame counts as found only when the model answers YES with confidence 9 or hig
 
 - Speed depends on the video length, your hardware, and the Ollama model
 - Only one frame per second is analyzed
-- The analysis fails if `llama3.2-vision` isn't installed or Ollama isn't running
+- The analysis fails if `gemma4:12b` isn't downloaded or Ollama isn't running
 - `main.py` stores intermediate files in the local `uploads/` and `frames/` folders
 
 ## Troubleshooting
@@ -154,7 +171,7 @@ conda activate VideoFinder
 Check:
 
 - Is Ollama running?
-- Is `llama3.2-vision` downloaded?
+- Is `gemma4:12b` downloaded?
 - Can OpenCV read the video format?
 
 ### 3. Strange Python import errors
@@ -178,7 +195,11 @@ The tests replace Ollama with fake answers, so no real model is needed. They che
 ## Development notes
 
 - The main entry point is `main.py`
-- For the script version of the flow, see `app.py`
+- For the script version of the flow, see `app.py`:
+
+```bash
+python app.py man-cycling-on-town-streets.mp4 "a black SUV"
+```
 
 ## License
 
