@@ -206,14 +206,17 @@ def extract_and_analyze_frames(video_path, output_folder, object_str):
 
 # 主程序入口
 if __name__ == "__main__":
-    # 設置參數
-    video_path = "uploads/Screencast from 12-08-2024 03_57_05 PM.webm"
-    output_folder = "output_frames"
-    object_to_find = "A man riding a bicycle"
+    import argparse
+
+    parser = argparse.ArgumentParser(description="逐秒分析影片，找出目標第一次出現的時間")
+    parser.add_argument("video_path", help="要分析的影片檔")
+    parser.add_argument("object_to_find", help="要找的東西，例如 \"a bus stop shelter\"")
+    parser.add_argument("--output-folder", default="output_frames", help="擷取畫面的存放資料夾")
+    args = parser.parse_args()
 
     print("開始運行視頻分析程序...")
     # 運行分析
-    result = extract_and_analyze_frames(video_path, output_folder, object_to_find)
+    result = extract_and_analyze_frames(args.video_path, args.output_folder, args.object_to_find)
 
     # 輸出結果
     if result is not None:
