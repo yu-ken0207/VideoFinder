@@ -29,7 +29,7 @@ Confidence: [1-10]"""
     try:
         # 調用llama模型分析圖像
         response = ollama.chat(
-            model='llama3.2-vision',
+            model='gemma4:12b',
             messages=[
                 {
                     'role': 'user',

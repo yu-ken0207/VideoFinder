@@ -12,7 +12,7 @@ import json
 
 app = FastAPI()
 OLLAMA_CLIENT = ollama.AsyncClient()
-VISION_MODEL = "llama3.2-vision"
+VISION_MODEL = "gemma4:12b"
 
 # 設置上傳目錄與幀圖片存放目錄
 UPLOAD_DIR = Path("uploads")  # 上傳的檔案目錄
